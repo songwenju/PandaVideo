@@ -2,9 +2,12 @@ package dev.pandavideo
 
 import dev.pandavideo.tvui.TvLibraryState
 import dev.pandavideo.tvui.TvMainTabOptions
+import dev.pandavideo.tvui.tvFirstTabHistory
+import dev.pandavideo.data.user.HistoryTitle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 
 class TvTabNavigationTest {
@@ -48,5 +51,15 @@ class TvTabNavigationTest {
             assertEquals("热播", state.tab)
         }
         assertEquals(listOf("热播", "精选", "央视点播", "分类"), TvMainTabOptions.map { it.second })
+    }
+
+    @Test fun latestHistoryIsPinnedOnlyToTheFirstMainTab() {
+        val latest = HistoryTitle("最后观看", "https://example.com/latest")
+        val older = HistoryTitle("较早观看", "https://example.com/older")
+        assertSame(latest, tvFirstTabHistory("热播", listOf(latest, older)))
+        for (tab in listOf("精选", "央视", "分类", "搜索", "记录")) {
+            assertNull(tvFirstTabHistory(tab, listOf(latest, older)))
+        }
+        assertNull(tvFirstTabHistory("热播", emptyList()))
     }
 }

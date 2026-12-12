@@ -43,9 +43,12 @@ import dev.pandavideo.app.BrowseGenreOptions
 import dev.pandavideo.app.BrowseSortOptions
 import dev.pandavideo.app.browseYearOptions
 import dev.pandavideo.core.model.*
+import dev.pandavideo.data.user.HistoryTitle
 import dev.pandavideo.ui.common.NavigationIcons
 import dev.pandavideo.ui.common.rememberSkeletonAlpha
 import dev.pandavideo.ui.catalog.catalogAutoLoadStart
+import dev.pandavideo.ui.catalog.catalogWithoutHistory
+import dev.pandavideo.ui.catalog.historyCatalogPoster
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -56,6 +59,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 internal val TvMainTabOptions = listOf(
     "热播" to "热播", "精选" to "精选", "央视" to "央视点播", "分类" to "分类",
 )
+
+internal fun tvFirstTabHistory(tab: String, history: List<HistoryTitle>): HistoryTitle? =
+    history.firstOrNull().takeIf { tab == TvMainTabOptions.first().first }
 
 /** Survives detail/player replacement, including remote position and search input. */
 internal class TvLibraryState {
@@ -262,7 +268,14 @@ private fun TvCatalogLibrary(model: AppState, navigation: TvLibraryState, firstN
         "记录" -> emptyList()
         else -> catalog.items
     }
-    val catalogByUrl = remember(titles) { titles.associateBy { it.url } }
+    val firstTabHistory = tvFirstTabHistory(tab, history)
+    val visibleTitles = remember(titles, firstTabHistory) {
+        catalogWithoutHistory(titles, firstTabHistory)
+    }
+    val firstTabHistoryPoster = remember(titles, firstTabHistory) {
+        firstTabHistory?.let { historyCatalogPoster(it, titles) }
+    }
+    val catalogByUrl = remember(visibleTitles) { visibleTitles.associateBy { it.url } }
     val onlineByUrl = remember(online) { online.associateBy { it.detailUrl } }
     val searchOrder = remember(localTitles, online, navigation.query) {
         tvSearchOrder(localTitles, online, navigation.query)
@@ -270,7 +283,7 @@ private fun TvCatalogLibrary(model: AppState, navigation: TvLibraryState, firstN
     val identities = when (tab) {
         "搜索" -> searchOrder
         "记录" -> history.map { it.pageUrl }
-        else -> titles.map { it.url }
+        else -> listOfNotNull(firstTabHistory?.pageUrl) + visibleTitles.map { it.url }
     }
     val saved = navigation.focused[tab]
     val restoreIndex = identities.indexOf(saved).takeIf { it >= 0 }
@@ -398,8 +411,17 @@ private fun TvCatalogLibrary(model: AppState, navigation: TvLibraryState, firstN
                         }
                     }
                     if (tab != "记录") itemsIndexed(identities, key = { _, identity -> identity }) { index, identity ->
-                        val catalogItem = catalogByUrl[identity]
-                        if (catalogItem != null) {
+                        if (identity == firstTabHistory?.pageUrl) {
+                            val poster = firstTabHistoryPoster!!
+                            TvPoster(poster.title, model.poster(poster),
+                                listOf("继续观看", firstTabHistory.episode).filter { it.isNotBlank() }.joinToString(" · "),
+                                cardModifier(identity, index)) {
+                                open(TvDetailSelection(firstTabHistory.title, model.poster(poster),
+                                    PlayerRequest(page = firstTabHistory.pageUrl,
+                                        title = firstTabHistory.title, resumeHistory = true)))
+                            }
+                        } else if (catalogByUrl[identity] != null) {
+                            val catalogItem = catalogByUrl.getValue(identity)
                             TvPoster(catalogItem.title, model.poster(catalogItem),
                                 listOfNotNull(catalogItem.broadcastDate.ifBlank { catalogItem.year }.ifBlank { "日期未知" },
                                     catalogItem.rating?.let { "★ $it" }).joinToString(" · "),

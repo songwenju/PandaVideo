@@ -2305,6 +2305,7 @@
     {
       "id": "android-tv-direct-playback",
       "preview_focus_revision": "2026-11-22：详情页视频预览获得遥控器焦点时显示3dp品牌橙色边框，失焦或进入全屏后移除；边框绘制在首帧加载占位之上，保留画面、点击/确认进入全屏及原会话。",
+      "first_tab_history_revision": "2026-12-12：电视端第一个主内容Tab“热播”将最新观看记录固定为第一张继续观看卡；点击沿用resumeHistory恢复原集数和进度。热播目录中的同源影片仅在展示层去重，不改源分页与历史；右上角原记录入口保留。TvTabNavigationTest守护仅第一个主Tab选择最新记录及空历史边界；既有并行契约签名差异保持待对账。",
       "initial_hot_type_focus_revision": "2026-11-22：初次进入电视目录时默认选中热播与热播剧集，焦点直接落到第二行热播剧集。TvCatalogLibrary只在尚未初始化时请求hotTypeFocus，TvFilterRow将selectedFocus挂到当前热播类型；详情/搜索返回仍按原有保存位置恢复焦点，不重复执行启动焦点。替代filter_rows_revision中的顶部热播默认焦点，设备回归从热播剧集直接按右键验证类型切换。原有并行能力差异保持待对账。",
       "browse_confirmation_revision": "2026-11-22：按用户反馈，分类的类型、题材、地区、年份、排序仅在确认或点击后生效，焦点移动不修改筛选；TvFilterRow默认activateOnFocus=false，仅热播类型显式启用true。筛选LazyRow不设focusGroup，允许上下离开尚有隐藏选项的长列表。设备守护验证焦点停在年份时仍为全部年份、下键到排序、上键返回及确认应用年份，其他字段与跨Tab状态保留。替代filter_rows_revision中的分类获取焦点即生效要求；既有并行契约签名差异未对账，保留签名。",
       "filter_rows_revision": "2026-11-22：主导航合为一行，搜索最左、记录与投屏最右，初始焦点在热播。热播类型使用TvFilterRow直接横向展开；分类沿用手机类型、题材、地区、年份、排序五行布局，长列表横向滚动，选项获得遥控器焦点立即生效，也支持点击。筛选变更保留其余字段并重置当前列表位置；各Tab筛选仍独立保存。分类海报缩为八列，热播与精选保持六列、搜索三列。此修订替代requirement与filter_dropdown_revision中的热播/分类下拉和分类六列要求；精选、央视频道/年月继续使用原下拉。同步修改设备回归，既有并行签名差异保持待对账，未执行--accept。",
@@ -2394,7 +2395,7 @@
         },
         {
           "file": "mobile/shared/src/androidMain/kotlin/dev/pandavideo/tvui/TvLibrary.kt",
-          "contains": ["delay(500)", "cardFocus.requestFocus()", "televisionSearchCatalog()", "TvKeyboard(", "HomeCategoryOptions", "HotTypeOptions", "model.loadBrowse(navigation.filters)", "val columns = when (tab) { \"搜索\" -> 3; \"分类\" -> 8; else -> 6 }", "GridCells.Fixed(columns)", "navigation.grids.getValue(tab).scrollToItem(restoreIndex)", "var searchType by mutableStateOf(\"all\")", "model.search(navigation.query.trim(), tvSearchSourceType(navigation.searchType))", "search.loading || localSearching", "horizontalPadding = 4.dp"]
+          "contains": ["delay(500)", "cardFocus.requestFocus()", "televisionSearchCatalog()", "TvKeyboard(", "HomeCategoryOptions", "HotTypeOptions", "model.loadBrowse(navigation.filters)", "val columns = when (tab) { \"搜索\" -> 3; \"分类\" -> 8; else -> 6 }", "GridCells.Fixed(columns)", "navigation.grids.getValue(tab).scrollToItem(restoreIndex)", "var searchType by mutableStateOf(\"all\")", "model.search(navigation.query.trim(), tvSearchSourceType(navigation.searchType))", "search.loading || localSearching", "horizontalPadding = 4.dp", "internal fun tvFirstTabHistory(", "catalogWithoutHistory(titles, firstTabHistory)", "title = firstTabHistory.title, resumeHistory = true"]
         },
         {
           "file": "mobile/shared/src/androidMain/kotlin/dev/pandavideo/tvui/TvSearch.kt",
@@ -2468,7 +2469,7 @@
         },
         {
           "file": "mobile/shared/src/androidHostTest/kotlin/dev/pandavideo/TvTabNavigationTest.kt",
-          "contains": ["fun focusingEveryMainTabSelectsItImmediatelyAndPreservesPageState()", "fun selectingAnotherMainTabCancelsPendingDetailFocusRestoration()", "fun toolbarActionsAreNotContentTabs()"]
+          "contains": ["fun focusingEveryMainTabSelectsItImmediatelyAndPreservesPageState()", "fun selectingAnotherMainTabCancelsPendingDetailFocusRestoration()", "fun toolbarActionsAreNotContentTabs()", "fun latestHistoryIsPinnedOnlyToTheFirstMainTab()"]
         },
         {
           "file": "mobile/shared/src/commonTest/kotlin/dev/pandavideo/VideoFrameVisibilityTest.kt",

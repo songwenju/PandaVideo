@@ -1,5 +1,7 @@
 # PandaVideo 能力契约
 
+2026-12-12 更新 `android-tv-direct-playback`：电视端第一个主内容 Tab“热播”固定显示最新观看记录作为第一张“继续观看”卡，点击沿用 `resumeHistory` 恢复原集数和进度；热播目录中的同源影片仅在展示层去重，原“记录”入口保留。`TvTabNavigationTest.latestHistoryIsPinnedOnlyToTheFirstMainTab` 守护最新记录、非首 Tab 与空历史边界。保留既有未对账契约签名，不执行 `--accept`。
+
 2026-11-22 后台补源缓存及广告隔离补充（`persistent-fastest-playback-lines`）：`BackgroundPlaybackCacheTest.verifiedMirrorListsSurviveRestartAndResolveTheirOriginalEpisodePaths` 守护列表重启恢复与原站集身份解析；`LineAdStoreTest.supplementaryMirrorReportsUseOriginalProviderAndLineIdentity` 守护聚合展示编号不改变广告标记的原站身份。匹配保留年份、演员冲突与电影/剧集边界检查。既有契约签名差异继续保留待对账。
 
 2026-11-22 《大明王朝1566》多线路修订（`jianpian-home-source-identity`）：为豆瓣2210001补充简片13003，核验同名、2007年、豆瓣ID与29条HTTP HLS/MP4候选线路。目录优先简片，保留Pomo暴风6186映射，已有旧身份库按原流程升级；实际可用性仍由测速决定，手动线路优先保持，历史显式旧播放页不在本次升级范围。`CatalogDatabaseTest.damingDynastyUpgradesLegacySingleSourceWithoutLosingSeriesIdentity` 守护旧Pomo目录映射升级、剧集身份与重启持久化；通用映射守护按每条记录的isSeries验证。既有并行契约签名差异保持待对账。
